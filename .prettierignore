@@ -3,3 +3,5 @@ coverage
 node_modules
 playwright-report
 test-results
+coursework/report_materials/model.json
+coursework/report_materials/results.json

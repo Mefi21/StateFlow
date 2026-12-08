@@ -34,7 +34,12 @@ export function HistoryView({
   days: HistoryDay[];
   demo?: boolean;
 }) {
-  const [metric, setMetric] = useState("future_wanting");
+  const [metric, setMetric] = useState(
+    () =>
+      options.find(({ slug }) =>
+        days.some((day) => day.metrics[slug] !== undefined),
+      )?.slug ?? options[0].slug,
+  );
   const [selectedDate, setSelectedDate] = useState(days.at(-1)?.date ?? "");
   const [month, setMonth] = useState(
     days.at(-1)?.date.slice(0, 7) ?? new Date().toISOString().slice(0, 7),

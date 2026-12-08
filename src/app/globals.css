@@ -3210,3 +3210,40 @@ input[type="range"] {
     margin: 14mm;
   }
 }
+
+.energy-forecast {
+  margin-block: 1rem;
+}
+
+.energy-forecast .panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.energy-forecast-score {
+  margin-top: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-forecast-score strong {
+  font-size: 2rem;
+  font-weight: 650;
+}
+
+.energy-forecast-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.energy-forecast-inputs dt,
+.energy-forecast-detail {
+  font-size: 0.875rem;
+}
+
+.energy-forecast-inputs dd {
+  font-weight: 600;
+}

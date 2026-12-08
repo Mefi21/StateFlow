@@ -1,7 +1,10 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { metricDefinitions, userMetricSettings } from "@/db/schema";
-import { getDashboardData } from "@/features/dashboard/queries";
+import {
+  getDashboardData,
+  getDashboardEnergyForecast,
+} from "@/features/dashboard/queries";
 import { UserDashboardView } from "@/features/dashboard/user-dashboard-view";
 import { requireUser } from "@/lib/auth/session";
 
@@ -28,5 +31,8 @@ export default async function DashboardPage() {
         .filter((item) => item.enabled && item.dashboardEnabled)
         .map((item) => item.slug)
     : undefined;
-  return <UserDashboardView data={data} metricSlugs={slugs} />;
+  const forecast = await getDashboardEnergyForecast(user.id, data.dailySeries);
+  return (
+    <UserDashboardView data={data} metricSlugs={slugs} forecast={forecast} />
+  );
 }

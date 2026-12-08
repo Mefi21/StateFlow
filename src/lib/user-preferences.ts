@@ -11,6 +11,7 @@ export const getUserPreferences = cache(async (userId: string) => {
     .select({
       theme: userSettings.theme,
       timezone: userSettings.timezone,
+      isDemo: userSettings.isDemo,
       targetSleepMinutes: userSettings.targetSleepMinutes,
       morningCheckInEnabled: userSettings.morningCheckInEnabled,
     })

@@ -3,6 +3,8 @@ import { BedDouble, Coffee, Plus, Sparkles } from "lucide-react";
 import { MetricTrendChart } from "@/components/charts/metric-trend-chart";
 import { metricBySlug } from "@/features/metrics/definitions";
 import { mean } from "@/lib/statistics";
+import type { EnergyForecast } from "./energy-forecast";
+import { EnergyForecastPanel } from "./energy-forecast-panel";
 import type { DashboardData } from "./queries";
 
 const dashboardMetrics = [
@@ -16,12 +18,23 @@ const dashboardMetrics = [
 export function UserDashboardView({
   data,
   metricSlugs,
+  forecast,
 }: {
   data: DashboardData;
   metricSlugs?: string[];
+  forecast: EnergyForecast | null;
 }) {
   const activeMetrics = metricSlugs ?? dashboardMetrics;
-  if (!data.latest) return <EmptyDashboard />;
+  const forecastPanel = (
+    <EnergyForecastPanel forecast={forecast} synthetic={data.isDemo} />
+  );
+  if (!data.latest && !data.dailySeries.length)
+    return (
+      <>
+        <EmptyDashboard />
+        {forecastPanel}
+      </>
+    );
   return (
     <>
       <header className="page-heading dashboard-heading">
@@ -34,81 +47,84 @@ export function UserDashboardView({
           Зафиксировать состояние
         </Link>
       </header>
-      <section className="dashboard-top-grid">
-        <article className="current-state-panel panel">
-          <div className="panel-heading">
-            <div>
-              <p>Последний снимок</p>
-              <h2>
-                {data.latest.recordedAt.toLocaleString("ru-RU", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </h2>
+      {data.latest && (
+        <section className="dashboard-top-grid">
+          <article className="current-state-panel panel">
+            <div className="panel-heading">
+              <div>
+                <p>Последний снимок</p>
+                <h2>
+                  {data.latest.recordedAt.toLocaleString("ru-RU", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </h2>
+              </div>
             </div>
-          </div>
-          <div className="current-metrics">
-            {activeMetrics.slice(0, 5).map((slug) => {
-              const value = data.latestMetrics[slug];
-              const before = data.previousMetrics[slug];
-              return (
-                <div key={slug}>
-                  <span>{metricBySlug.get(slug)?.shortName}</span>
-                  <strong>
-                    {value === undefined ? "—" : value.toFixed(1)}
-                  </strong>
-                  {value !== undefined && before !== undefined ? (
-                    <small>
-                      {value - before >= 0 ? "+" : ""}
-                      {(value - before).toFixed(1)}
-                    </small>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-          {data.latest.note ? (
-            <p className="state-note">«{data.latest.note}»</p>
-          ) : null}
-          <Link className="state-change-link" href="/app/snapshots/new">
-            <Sparkles size={15} />
-            Состояние изменилось <span>→</span>
-          </Link>
-        </article>
-        <article className="today-panel panel">
-          <div className="panel-heading">
-            <div>
-              <p>Контекст</p>
-              <h2>Последние записи</h2>
+            <div className="current-metrics">
+              {activeMetrics.slice(0, 5).map((slug) => {
+                const value = data.latestMetrics[slug];
+                const before = data.previousMetrics[slug];
+                return (
+                  <div key={slug}>
+                    <span>{metricBySlug.get(slug)?.shortName}</span>
+                    <strong>
+                      {value === undefined ? "—" : value.toFixed(1)}
+                    </strong>
+                    {value !== undefined && before !== undefined ? (
+                      <small>
+                        {value - before >= 0 ? "+" : ""}
+                        {(value - before).toFixed(1)}
+                      </small>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
-          </div>
-          <Link href="/app/sleep" className="context-stat">
-            <span className="stat-icon lavender">
-              <BedDouble size={18} />
-            </span>
-            <span>
-              <small>Последний сон</small>
-              <strong>
-                {data.sleep
-                  ? `${(data.sleep.sleepDurationMinutes / 60).toFixed(1)} ч`
-                  : "Добавить запись"}
-              </strong>
-            </span>
-          </Link>
-          <Link href="/app/caffeine" className="context-stat">
-            <span className="stat-icon sand">
-              <Coffee size={18} />
-            </span>
-            <span>
-              <small>Кофеин за 24 часа</small>
-              <strong>{data.caffeineMg} мг · добавить</strong>
-            </span>
-          </Link>
-          <Link className="secondary-action" href="/app/check-in">
-            Daily Check-in <span>→</span>
-          </Link>
-        </article>
-      </section>
+            {data.latest.note ? (
+              <p className="state-note">«{data.latest.note}»</p>
+            ) : null}
+            <Link className="state-change-link" href="/app/snapshots/new">
+              <Sparkles size={15} />
+              Состояние изменилось <span>→</span>
+            </Link>
+          </article>
+          <article className="today-panel panel">
+            <div className="panel-heading">
+              <div>
+                <p>Контекст</p>
+                <h2>Последние записи</h2>
+              </div>
+            </div>
+            <Link href="/app/sleep" className="context-stat">
+              <span className="stat-icon lavender">
+                <BedDouble size={18} />
+              </span>
+              <span>
+                <small>Последний сон</small>
+                <strong>
+                  {data.sleep
+                    ? `${(data.sleep.sleepDurationMinutes / 60).toFixed(1)} ч`
+                    : "Добавить запись"}
+                </strong>
+              </span>
+            </Link>
+            <Link href="/app/caffeine" className="context-stat">
+              <span className="stat-icon sand">
+                <Coffee size={18} />
+              </span>
+              <span>
+                <small>Кофеин за 24 часа</small>
+                <strong>{data.caffeineMg} мг · добавить</strong>
+              </span>
+            </Link>
+            <Link className="secondary-action" href="/app/check-in">
+              Daily Check-in <span>→</span>
+            </Link>
+          </article>
+        </section>
+      )}
+      {forecastPanel}
 
       <div className="section-heading">
         <div>
@@ -148,7 +164,7 @@ export function UserDashboardView({
                 data={points}
                 label={metricBySlug.get(slug)?.shortName}
               />
-              <p>Дневная агрегация: медиана snapshots</p>
+              <p>Медиана дневных записей или снимков</p>
             </article>
           );
         })}

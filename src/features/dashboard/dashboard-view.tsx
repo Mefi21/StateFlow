@@ -12,6 +12,8 @@ import { MetricTrendChart } from "@/components/charts/metric-trend-chart";
 import type { DemoDay } from "@/features/demo/data";
 import { compareWeeks } from "@/features/demo/data";
 import { mean } from "@/lib/statistics";
+import { forecastEnergy } from "./energy-forecast";
+import { EnergyForecastPanel } from "./energy-forecast-panel";
 
 type MetricKey =
   | "futureWanting"
@@ -46,6 +48,17 @@ export function DashboardView({
 }) {
   const today = days.at(-1)!;
   const previous = days.at(-2)!;
+  const forecast = forecastEnergy(
+    {
+      date: today.date,
+      energy: today.energy,
+      sleepHours: today.sleepHours,
+      caffeineMg: today.caffeineMg,
+      activityMinutes:
+        today.workMinutes + today.walkingMinutes + today.programmingMinutes,
+    },
+    new Map(days.slice(-3).map((day) => [day.date, day.energy])),
+  );
   const prefix = demo ? "/demo" : "/app";
   const insightPeriod = days.slice(-90);
   const restedDays = insightPeriod.filter((day) => day.sleepHours >= 7);
@@ -165,6 +178,8 @@ export function DashboardView({
           </Link>
         </article>
       </section>
+
+      <EnergyForecastPanel forecast={forecast} synthetic={demo} />
 
       <div className="section-heading">
         <div>

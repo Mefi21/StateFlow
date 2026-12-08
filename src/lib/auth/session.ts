@@ -5,7 +5,7 @@ import { cache } from "react";
 import { auth } from "./auth";
 
 export const getCurrentSession = cache(async () =>
-  auth.api.getSession({ headers: await headers() }),
+  auth ? auth.api.getSession({ headers: await headers() }) : null,
 );
 
 export async function requireUser() {

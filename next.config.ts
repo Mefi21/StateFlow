@@ -1,11 +1,20 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { demoOnlyPreview } from "./src/lib/deployment";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   turbopack: {
     root: path.resolve(import.meta.dirname),
+  },
+  async redirects() {
+    if (!demoOnlyPreview) return [];
+    return ["/app/:path*", "/login", "/register"].map((source) => ({
+      source,
+      destination: "/demo",
+      permanent: false,
+    }));
   },
   async headers() {
     const isDevelopment = process.env.NODE_ENV !== "production";

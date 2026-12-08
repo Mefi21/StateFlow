@@ -31,7 +31,7 @@ async function main() {
   if (!password || password.length < 8) {
     throw new Error("Задайте COURSEWORK_DEMO_PASSWORD (от 8 символов).");
   }
-  const { auth } = await import("@/lib/auth/auth");
+  const { getAuth } = await import("@/lib/auth/auth");
   const db = getDb();
   const [existing] = await db
     .select()
@@ -43,7 +43,7 @@ async function main() {
   const userId =
     existing?.id ??
     (
-      await auth.api.signUpEmail({
+      await getAuth().api.signUpEmail({
         body: {
           email,
           username,
